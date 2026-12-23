@@ -1,0 +1,33 @@
+name: Publish single-file app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and verify index.html
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 3 -o index.html "https://dpaste.com/5S89SBWBN.txt"
+          echo "3c957ae6bef6b65b7afa588b6cdc9936ede3f0abaeb97de8086c91202570840d  index.html" | sha256sum -c -
+          test "$(wc -c < index.html)" -eq 328044
+      - name: Commit index.html
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then echo "index.html already up to date"; else git commit -m "Add Body-Tracking-Studio single-file app"; git push origin HEAD:main; fi
