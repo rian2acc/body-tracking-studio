@@ -1,0 +1,52 @@
+name: Publish home-screen icons
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch index.html
+        run: |
+          set -euo pipefail
+          ok=0
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            code=$(curl -sS -L --max-time 60 -o index.html -w "%{http_code}" "https://dpaste.com/9RSUACHRK.txt" || true)
+            if [ "$code" = "200" ] && echo "97abbbc3ff6f67da5c10d3f2ba763f2567abe1633fb7aa4f97329040b16a3e90  index.html" | sha256sum -c -; then ok=1; break; fi
+            sleep 20
+          done
+          test "$ok" = "1"
+      - name: Fetch icons
+        run: |
+          set -euo pipefail
+          fetch_icon() {
+            local url="$1" out="$2" want="$3"
+            for i in 1 2 3 4 5 6; do
+              code=$(curl -sS -L --max-time 60 -o "$out.b64" -w "%{http_code}" "$url" || true)
+              if [ "$code" = "200" ] && [ -s "$out.b64" ] && base64 -d "$out.b64" > "$out" 2>/dev/null && echo "$want  $out" | sha256sum -c -; then rm -f "$out.b64"; return 0; fi
+              sleep 10
+            done
+            return 1
+          }
+          fetch_icon "https://paste.rs/Obmpu" apple-touch-icon.png "cf81f5dd4a4be65740169eaa1fc6cc17c235f6232fd1283d72669d27aff1f7b4"
+          fetch_icon "https://paste.rs/ad4v0" icon-192.png "a592d39cad1a52df8e4f5e410f43b6d0d0163449d3abee023f8bb226e526f603"
+          fetch_icon "https://paste.rs/aChQJ" icon-512.png "7e6f2551bfc83f81de7764d7162c090bc77249f25ba786111945657611be644f"
+      - name: Commit files
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html apple-touch-icon.png icon-192.png icon-512.png
+          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "feat: add home-screen icons and app metadata"; git push origin HEAD:main; fi
