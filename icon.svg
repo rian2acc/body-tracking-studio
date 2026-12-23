@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Body-Tracking-Studio">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9ff72"/>
+      <stop offset="0.55" stop-color="#c8ff4d"/>
+      <stop offset="1" stop-color="#adea33"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.2" cy="0.12" r="0.75">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="16" stdDeviation="10" flood-color="#071016" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+
+  <g fill="none" stroke="#071016" stroke-linecap="round">
+    <circle cx="512" cy="560" r="414" stroke-width="10" stroke-opacity="0.09" stroke-dasharray="2 34"/>
+    <circle cx="512" cy="560" r="462" stroke-width="8" stroke-opacity="0.06"/>
+  </g>
+  <ellipse cx="512" cy="888" rx="238" ry="24" fill="#071016" opacity="0.13"/>
+
+  <g filter="url(#shadow)">
+    <g fill="none" stroke="#081016" stroke-width="58" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M512 430V622"/>
+      <path d="M512 430 280 300"/>
+      <path d="M512 430 744 300"/>
+      <path d="M512 622 350 852"/>
+      <path d="M512 622 674 852"/>
+    </g>
+    <circle cx="512" cy="292" r="66" fill="#081016"/>
+    <g fill="#cdfc58" stroke="#081016" stroke-width="15">
+      <circle cx="512" cy="430" r="27"/>
+      <circle cx="512" cy="622" r="27"/>
+      <circle cx="396" cy="365" r="25"/>
+      <circle cx="628" cy="365" r="25"/>
+      <circle cx="431" cy="737" r="25"/>
+      <circle cx="593" cy="737" r="25"/>
+    </g>
+  </g>
+</svg>
