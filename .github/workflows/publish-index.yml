@@ -1,0 +1,22 @@
+name: Publish index.html
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch new index.html
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 4 --retry-delay 3 -o index.html "https://filebin.net/btsdeploy20261224a/index.html"
+          echo "76406faf360427d25924b6fe0219c74aaad7f966e0c26a8817b5d345cc16f8f0  index.html" | sha256sum -c -
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "iPhone Safari fixes: camera switch, recording fallback, landscape layout, sheet toasts"
+          git push
