@@ -1,0 +1,22 @@
+name: Publish index.html
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch new index.html
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 4 --retry-delay 3 -o index.html "https://filebin.net/btsdeploy20261224b/index.html"
+          echo "2391c52c9dbfca844dc959e475b7b6dc48e83699618c49978f6f4a6e83561602  index.html" | sha256sum -c -
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Tracker: keine 0x0-Frames beim Kamerawechsel, verwaiste Fehler still erholen"
+          git push
