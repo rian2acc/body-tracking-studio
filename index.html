@@ -1745,6 +1745,7 @@ const Tracker = {
   _niceError(e, what) {
     if (e && e.code) return e;
     const m = errText(e || '');
+    if (/graph|calculator|roi->|tensor|kgpuservice|gl_graph|internal:/i.test(m)) { const err = new Error(`${what} wurde unterbrochen. Tippe auf „Erneut versuchen“.`); err.code = 'runtime'; err.cause = e; return err; }
     if (/fetch|network|load|failed|404|cors|import|dynamically/i.test(m)) { const err = new Error(`${what} konnte nicht geladen werden. Prüfe die Internetverbindung (CDN / Google-Modelle) und versuche es erneut.`); err.code = 'network'; err.cause = e; return err; }
     return new Error(`${what}: ${m || 'unbekannter Fehler'}`);
   },
@@ -2171,7 +2172,7 @@ async function startCameraFlow() {
     S.source = { type: 'camera', el, name: 'Webcam', width: info.width, height: info.height, objectUrl: null };
     S.view = computeView(info.width, info.height, S.settings.mirror);
     Tracker.resetSession(); onSourceChanged();
-    S.tracker.ready = false; S.tracker.error = null;
+    S.tracker.ready = false; S.tracker.error = null; UI.setLoading(false);
     UI.hideStart(); UI.setSourceUI(); UI.updateAll();
     Camera.refreshDevices();
     toast(`Kamera aktiv (${info.width}×${info.height}). Tracking wird geladen …`, 'ok');
@@ -2192,7 +2193,7 @@ function startDemoFlow() {
   S.view = computeView(STAGE_W, STAGE_H, S.settings.mirror);
   S.demo.t = 0; S.demo.startPerf = performance.now();
   Tracker.resetSession(); S.tracker.ready = true; S.tracker.error = null; S.tracker.delegate = 'Demo'; S.tracker.model = S.settings.model;
-  onSourceChanged();
+  onSourceChanged(); UI.setLoading(false);
   UI.hideStart(); UI.setSourceUI(); UI.updateAll();
   toast('Demo-Modus aktiv: synthetische Person, kein Kamera- oder Modell-Download nötig.', 'ok');
 }
@@ -3493,7 +3494,7 @@ const UI = {
     const msg = errText(err); const first = S.tracker.error !== msg; S.tracker.error = msg; S.tracker.ready = false; S.tracker.loading = false;
     const ov = $('#loadingOverlay'); if (!ov) return;
     ov.classList.remove('hidden'); ov.classList.add('interactive'); $('#loadingSpinner').classList.add('hidden');
-    $('#loadingText').textContent = 'Tracking nicht verfügbar'; $('#loadingDetail').textContent = msg + ' Kamera-Vorschau bleibt sichtbar; für den vollen Funktionsumfang Demo-Modus nutzen oder Verbindung prüfen und erneut versuchen.';
+    $('#loadingText').textContent = 'Tracking nicht verfügbar'; $('#loadingDetail').textContent = msg + (err && err.code === 'runtime' ? ' Kamera-Vorschau bleibt sichtbar; für den vollen Funktionsumfang Demo-Modus nutzen oder erneut versuchen.' : ' Kamera-Vorschau bleibt sichtbar; für den vollen Funktionsumfang Demo-Modus nutzen oder Verbindung prüfen und erneut versuchen.');
     $('#btnRetryModel').classList.remove('hidden');
     if (first) showAlert(msg, 'error', true);
   },
@@ -5164,13 +5165,22 @@ function _v2Loop() {
   }
   // Kamera / Video
   const el = src.el; const isVideo = src.type === 'video';
-  if (isVideo && (!el || el.readyState < 2 || !el.videoWidth)) { uiTick(nowSec); return; }
+  // Kein Bild (z. B. während Kamerawechsel oder nach Track-Ende): nichts an MediaPipe senden, sonst bricht der Graph an 0×0-Frames ab.
+  if (!el || el.readyState < 2 || !el.videoWidth || !el.videoHeight || (src.type === 'camera' && S.cameraBusy)) { uiTick(nowSec); return; }
   if (S.tracker.error) { renderRawOnly(); uiTick(nowSec); return; }
   const paused = isVideo && el.paused;
   const needsInfer = !paused || S.imageDirty || !S.frame;
   if (needsInfer && !_v2InferBusy && !S.pendingFrame && nowMs - _v2LastInfer >= 33) {
     _v2LastInfer = nowMs; _v2InferBusy = true; S.pendingFrame = true;
-    stepTracker(el, 'video', nowSec, dt).catch(e => handleTrackingFailure(e)).finally(() => { _v2InferBusy = false; S.pendingFrame = false; });
+    stepTracker(el, 'video', nowSec, dt).catch(e => {
+      // Fehler während Kamerawechsel/-stopp verwerfen und den Worker still neu aufsetzen, statt das Tracking zu beenden.
+      if (S.source !== src || S.mode !== 'live' || S.cameraBusy || !el || el.readyState < 2 || !el.videoWidth) {
+        try { Tracker.workerFailed = false; S.tracker.workerError = null; Tracker._disposeWorker(); } catch (e2) {}
+        if (!S.tracker.error) UI.setLoading(false);
+        return;
+      }
+      handleTrackingFailure(e);
+    }).finally(() => { _v2InferBusy = false; S.pendingFrame = false; });
   }
   // Jeden Frame zeichnen (Video/Kamera), unabhängig von der Inferenzrate
   if (!isVideo || el.readyState >= 2) {
