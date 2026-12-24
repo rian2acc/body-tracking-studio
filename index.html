@@ -195,7 +195,7 @@ main{order:1;flex:1 1 auto;min-height:0;position:relative;overflow:hidden}
 /* Start screen */
 .overlay-center{position:absolute;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:rgba(5,8,11,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #startScreen{
-  z-index:28;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  z-index:28;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:22px 22px calc(var(--dock-space) + 26px);
   background:radial-gradient(120% 78% at 50% 18%,rgba(12,18,22,.5) 0%,rgba(5,8,11,.86) 72%);color:var(--stage-text);
 }
@@ -788,6 +788,38 @@ body:not([data-theme="light"]) .switch input:checked+.track::after{background:#0
   #toasts{top:auto;bottom:22px;left:auto;right:22px;align-items:flex-end}
 }
 .sheet-handle{height:24px}
+
+/* iPhone: Toast über der Kopfzeile, solange das Sheet offen ist (verdeckt sonst Sheet-Titel und Schließen-Knopf) */
+@media (max-width:980px){ html.sheet-open #toasts{top:calc(var(--sat) + 6px);z-index:450} }
+
+/* iPhone im Querformat (niedrige Höhe): Zeitleiste und Messwerte nebeneinander, kompakte Leisten */
+@media (max-height:520px) and (min-width:600px) and (max-width:980px) and (orientation:landscape){
+  :root{--topbar-h:52px;--tabbar-h:56px;--dock-space:86px;--peek-h:52px}
+  .topbar{padding-top:calc(4px + var(--sat));padding-bottom:4px;min-height:calc(48px + var(--sat))}
+  .tab-btn{min-height:48px}
+  .dock{bottom:6px;padding:0 14px}
+  .dock-side{width:44px;height:44px;min-width:44px}
+  .main-action{width:52px;height:52px}
+  .main-action svg{width:24px;height:24px}
+  .main-action-wrap{gap:4px}
+  .main-action-label{min-height:20px;padding:2px 9px;font-size:10.5px}
+  .metrics-panel{left:auto;right:calc(8px + var(--sar));width:calc((100% - var(--sal) - var(--sar) - 28px) * .42);bottom:var(--dock-space);height:var(--peek-h)}
+  .metrics-panel.open{height:min(74%,340px);width:calc((100% - var(--sal) - var(--sar) - 28px) * .52)}
+  .sheet-handle{display:none}
+  .metrics-peek{padding:4px 12px 6px;gap:6px}
+  .peek-v{font-size:16px}
+  .peek-chevron{display:none}
+  .timeline-card{left:calc(8px + var(--sal));right:auto;width:calc((100% - var(--sal) - var(--sar) - 28px) * .58);bottom:var(--dock-space);padding:3px 8px 4px}
+  .tl-canvas-wrap{height:22px;margin-top:0}
+  .timeline-head{min-height:44px;gap:6px}
+  #app.review-mode .timeline-card{left:8px;right:8px;width:auto;bottom:10px;padding:5px 10px 6px}
+  #app.review-mode .tl-canvas-wrap{height:36px;margin-top:2px}
+  #app.review-mode .metrics-panel{display:none}
+  #startScreen{padding-top:8px}
+  .start-inner .eyebrow,.start-inner p{display:none}
+  .start-screen h2{font-size:20px;line-height:1.05;margin:0 0 6px}
+  .start-actions{margin-bottom:2px}
+}
 
 </style>
 <body>
@@ -2013,32 +2045,77 @@ const Camera = {
     const video = $('#camVideo');
     if (!this.supported()) { const e = new Error('Kamerazugriff wird von diesem Browser nicht unterstützt.'); e.name = window.isSecureContext ? 'NotSupportedError' : 'SecurityError'; throw e; }
     if (!window.isSecureContext) { const e = new Error('Unsicherer Kontext'); e.name = 'SecurityError'; throw e; }
-    const my = ++this.token; this.stopStream();
+    const my = ++this.token;
+    const hadStream = this.stopStream();
+    // iOS Safari: alte Spur vom Video lösen und die Kamera kurz freigeben, sonst startet der Wechsel oft mit NotReadableError oder schwarzem Bild.
+    if (video) { try { video.pause(); } catch (e) {} try { video.srcObject = null; } catch (e) {} }
+    if (hadStream) await sleep(220);
+    if (my !== this.token) { const err = new Error('Abgebrochen'); err.name = 'AbortError'; throw err; }
     const [w, h] = (S.settings.resolution || '1280x720').split('x').map(Number);
     const base = { width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: 30 }, aspectRatio: { ideal: 16 / 9 } };
     const dev = S.settings.deviceId;
-    let stream;
-    try {
-      const constraints = { audio: false, video: dev ? { ...base, deviceId: { exact: dev } } : { ...base, facingMode: S.settings.facing === 'environment' ? 'environment' : 'user' } };
-      stream = await navigator.mediaDevices.getUserMedia(constraints);
-    } catch (e) {
-      if (dev && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError')) {
-        try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { ...base, facingMode: S.settings.facing === 'environment' ? 'environment' : 'user' } }); }
-        catch (e2) { throw e2; }
-      } else throw e;
+    const facing = S.settings.facing === 'environment' ? 'environment' : 'user';
+    const req = async () => {
+      const tries = [];
+      if (dev) tries.push({ ...base, deviceId: { exact: dev } });
+      // Zuerst exakt anfordern (iOS liefert sonst trotz facingMode gelegentlich die Frontkamera), dann locker versuchen.
+      tries.push({ ...base, facingMode: { exact: facing } }, { ...base, facingMode: facing }, { ...base });
+      let lastErr = null;
+      for (const v of tries) {
+        try { return await navigator.mediaDevices.getUserMedia({ audio: false, video: v }); }
+        catch (e) {
+          lastErr = e; const n = e && e.name;
+          if (n === 'OverconstrainedError' || n === 'NotFoundError' || n === 'TypeError') continue;
+          throw e; // Berechtigung verweigert, Kamera belegt usw. nicht weiter probieren
+        }
+      }
+      throw lastErr;
+    };
+    let stream = null;
+    for (let attempt = 0; attempt < 2 && !stream; attempt++) {
+      if (my !== this.token) { const err = new Error('Abgebrochen'); err.name = 'AbortError'; throw err; }
+      try { stream = await req(); }
+      catch (e) {
+        const n = e && e.name;
+        // iOS gibt die Kamera nach dem Stoppen manchmal erst verzögert frei: einmal kurz warten und wiederholen.
+        if (attempt === 0 && (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError')) { await sleep(380); continue; }
+        throw e;
+      }
     }
-    if (my !== this.token) { stream.getTracks().forEach(t => t.stop()); const err = new Error('Abgebrochen'); err.name = 'AbortError'; throw err; }
+    if (my !== this.token) { try { stream.getTracks().forEach(t => t.stop()); } catch (e) {} const err = new Error('Abgebrochen'); err.name = 'AbortError'; throw err; }
     this.stream = stream;
-    video.srcObject = stream; video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', '');
-    try { await video.play(); } catch (e) { /* autoplay may resolve on first frame */ }
-    // wait for dimensions (max 2.5 s)
-    const t0 = performance.now();
-    while ((!video.videoWidth || !video.videoHeight) && performance.now() - t0 < 2500) await sleep(40);
-    if (my !== this.token) { const err = new Error('Abgebrochen'); err.name = 'AbortError'; throw err; }
-    return { width: video.videoWidth || w, height: video.videoHeight || h, stream };
+    const track = stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+    let actualFacing = '';
+    try { const st = track && track.getSettings ? track.getSettings() : null; if (st && (st.facingMode === 'user' || st.facingMode === 'environment')) actualFacing = st.facingMode; } catch (e) {}
+    if (video) {
+      video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', '');
+      video.srcObject = stream;
+      try { await video.play(); } catch (e) { /* erneuter Versuch, sobald Frames da sind */ }
+      // auf Bilddaten warten (max. 2,5 s)
+      const t0 = performance.now();
+      while ((!video.videoWidth || !video.videoHeight) && performance.now() - t0 < 2500) await sleep(40);
+      if (video.paused && my === this.token) { try { await video.play(); } catch (e) {} }
+    }
+    if (my !== this.token) { try { stream.getTracks().forEach(t => t.stop()); } catch (e) {} const err = new Error('Abgebrochen'); err.name = 'AbortError'; throw err; }
+    return { width: (video && video.videoWidth) || w, height: (video && video.videoHeight) || h, stream, facing: actualFacing };
   },
-  stopStream() { if (this.stream) { try { this.stream.getTracks().forEach(t => t.stop()); } catch (e) {} this.stream = null; } },
+  stopStream() { let had = false; if (this.stream) { try { had = this.stream.getTracks().some(t => t.readyState === 'live'); this.stream.getTracks().forEach(t => t.stop()); } catch (e) {} this.stream = null; } return had; },
   stop() { this.token++; this.stopStream(); const v = $('#camVideo'); try { v.pause(); } catch (e) {} try { v.srcObject = null; } catch (e) {} },
+  async ensurePlaying() {
+    // Nach App-Wechsel/Foreground kann die iOS-Vorschau schwarz bleiben: Stream neu anhängen und abspielen (WebKit-Bug 310349).
+    if (!(S.source && S.source.type === 'camera') || !this.stream) return;
+    const v = $('#camVideo'); if (!v) return;
+    const track = this.stream.getVideoTracks()[0];
+    if (!track || track.readyState === 'ended') { if (!S.cameraBusy) startCameraFlow(); return; }
+    try {
+      const s = this.stream;
+      v.srcObject = null;
+      await sleep(40);
+      if (!(S.source && S.source.type === 'camera') || this.stream !== s) return;
+      v.muted = true; v.playsInline = true; v.srcObject = s;
+      try { await v.play(); } catch (e) {}
+    } catch (e) {}
+  },
   async refreshDevices() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
     try {
@@ -2089,6 +2166,8 @@ async function startCameraFlow() {
     cleanupFileSource();
     const info = await Camera.start();
     const el = $('#camVideo');
+    // Tatsächlich gelieferte Kamera übernehmen, damit Einstellung und Toast nie die falsche Kamera nennen.
+    if ((info.facing === 'user' || info.facing === 'environment') && S.settings.facing !== info.facing) { S.settings.facing = info.facing; Settings.save(); UI.syncSettingsControls(); }
     S.source = { type: 'camera', el, name: 'Webcam', width: info.width, height: info.height, objectUrl: null };
     S.view = computeView(info.width, info.height, S.settings.mirror);
     Tracker.resetSession(); onSourceChanged();
@@ -3158,10 +3237,15 @@ const Recorder = {
       const summary = this._summarize(frames, setsIn, extraReps, extraHold, isPlank);
       const label = (EXERCISES[ex] || EXERCISES.squat).label; const d = new Date(this.startWall);
       const session = { id: 's_' + this.startWall.toString(36) + '_' + Math.random().toString(36).slice(2, 6), createdAt: this.startWall, endedAt: stoppedAt, duration: round(duration, 2), name: `${label} · ${d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })} ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`, exercise: ex, exerciseLabel: label, model: this.model, mirror: this.mirror, sourceType: (S.source && S.source.type) || 'demo', frames, events, setsDetail: setsIn, summary, webmBlob: blob, webmMime: blob ? (this.mime || 'video/webm') : '', recError: this.recError, thumbnail: thumb, version: VERSION };
-      try { await DB.put(session); } catch (e) { toast('Aufnahme konnte nicht gespeichert werden (Speicher voll?): ' + errText(e), 'error', 6500); }
-      try { S.sessions = await DB.all(); } catch (e) {}
+      let stored = true;
+      try { await DB.put(session); } catch (e) {
+        stored = false;
+        if (!(S.sessions || []).some(s2 => s2.id === session.id)) S.sessions = [session, ...(S.sessions || [])];
+        toast('Aufnahme konnte nicht dauerhaft gespeichert werden (Speicher voll?): ' + errText(e) + '. Die Aufnahme bleibt bis zum Neuladen im Speicher.', 'error', 7500);
+      }
+      if (stored) { try { S.sessions = await DB.all(); } catch (e) {} }
       UI.refreshSessions(); UI.updateAll();
-      toast(`Aufnahme gespeichert: ${fmtTime(duration)} · ${summary.reps > 0 ? summary.reps + ' Wdh.' : (summary.holdTime > 0 ? num(summary.holdTime, 1) + ' s Plank' : summary.frameCount + ' Frames')}${blob ? ' · Video ' + num(blob.size / 1048576, 1) + ' MB' : ' · ohne Video'}${this.recError && !blob ? ' (' + this.recError + ')' : ''}`, blob ? 'ok' : 'warn', 5500);
+      if (stored) toast(`Aufnahme gespeichert: ${fmtTime(duration)} · ${summary.reps > 0 ? summary.reps + ' Wdh.' : (summary.holdTime > 0 ? num(summary.holdTime, 1) + ' s Plank' : summary.frameCount + ' Frames')}${blob ? ' · Video ' + num(blob.size / 1048576, 1) + ' MB' : ' · ohne Video'}${this.recError && !blob ? ' (' + this.recError + ')' : ''}`, blob ? 'ok' : 'warn', 5500);
       return session;
     })();
     this.savePromise = save; return save;
@@ -4105,7 +4189,7 @@ async function deliverBlob(name, blob, meta = {}) {
   const label = meta.label || name;
   if (isAppleTouchDevice() && navigator.share) {
     let file = null;
-    try { file = new File([blob], name, { type: blob.type || meta.type || 'application/octet-stream' }); } catch (e) { file = null; }
+    try { const fileType = String(blob.type || meta.type || 'application/octet-stream').split(';')[0].trim() || 'application/octet-stream'; file = new File([blob], name, { type: fileType }); } catch (e) { file = null; }
     if (file) {
       let can = false;
       try { can = typeof navigator.canShare === 'function' ? navigator.canShare({ files: [file] }) : true; } catch (e) { can = false; }
@@ -4140,6 +4224,12 @@ async function flipCameraFlow() {
   await startCameraFlow();
   if (S.source && S.source.type === 'camera') toast(mobile ? (S.settings.facing === 'environment' ? 'Rückkamera aktiv.' : 'Frontkamera aktiv.') : 'Kamera gewechselt.', 'info', 1800);
 }
+
+// Nach Rückkehr aus dem Hintergrund (App-Wechsel, Sperrbildschirm) Vorschau neu starten, falls iOS sie schwarz lässt.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  setTimeout(() => { try { Camera.ensurePlaying && Camera.ensurePlaying(); } catch (e) {} }, 120);
+});
 
 /* ---------- Chart canvas DPR helper ---------- */
 function _v2PrepChart(canvas, report = false) {
@@ -4817,10 +4907,10 @@ UI.updateMainAction = function () {
 UI.openSheet = function () {
   const sh = $('#ctrlSheet'); if (!sh) return;
   this.refreshSheetExport(); this.toggleMetrics(false);
-  sh.classList.remove('hidden');
+  sh.classList.remove('hidden'); document.documentElement.classList.add('sheet-open');
   const btn = sh.querySelector('.sheet-head .icon-btn'); if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) {} }
 };
-UI.closeSheet = function () { const sh = $('#ctrlSheet'); if (sh) sh.classList.add('hidden'); };
+UI.closeSheet = function () { const sh = $('#ctrlSheet'); if (sh) sh.classList.add('hidden'); document.documentElement.classList.remove('sheet-open'); };
 UI.toggleMetrics = function (force) {
   const mp = $('#metricsPanel'), lg = $('#liveGrid'); if (!mp || !lg) return;
   const next = typeof force === 'boolean' ? force : !mp.classList.contains('open');
