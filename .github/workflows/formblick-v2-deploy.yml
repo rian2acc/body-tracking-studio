@@ -1,0 +1,38 @@
+name: formblick-v2-deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download and verify
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 4 -o /tmp/index.html "https://filebin.net/formblick-v2-20261227a/index.html"
+          curl -fsSL --retry 4 -o /tmp/static.tar.gz "https://filebin.net/formblick-v2-20261227a/static.tar.gz"
+          curl -fsSL --retry 4 -o /tmp/voice.tar.gz "https://filebin.net/formblick-v2-20261227a/voice.tar.gz"
+          echo "4a28f6d5d09e1080e6ef76a76dee54621d2cd1d8951a07616a2efbccfff52de1  /tmp/index.html" | sha256sum -c -
+          echo "4fe32871d3f2cf4daff439b221d929dd245018265b1d44f8053f20b80f1954c7  /tmp/static.tar.gz" | sha256sum -c -
+          echo "28c71a27ad86d1bae3afdd1e4ae4965fcf34fafe4313ad68bb6a770334e0d273  /tmp/voice.tar.gz" | sha256sum -c -
+          rm -rf voice
+          tar -xzf /tmp/voice.tar.gz -C .
+          test "$(ls voice/*.mp3 | wc -l)" -eq 118
+          test -f voice/manifest.json
+          tar -xzf /tmp/static.tar.gz
+          cp /tmp/index.html index.html
+          grep -q "const VERSION = '2.0.0'" index.html
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
+          git add index.html manifest.webmanifest icon.svg icon-192.png icon-512.png apple-touch-icon.png voice
+          git commit -m "Formblick 2.0.0: neues Design, gefuehrte Workouts, Fortschritt, neue Icons und Sprachclips"
+          git push origin HEAD:main
