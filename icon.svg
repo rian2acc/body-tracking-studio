@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Formblick">
   <defs>
     <linearGradient id="bg" x1="0.05" y1="0" x2="0.95" y2="1">
-      <stop offset="0" stop-color="#dcff7a"/>
-      <stop offset="0.5" stop-color="#c8ff4d"/>
-      <stop offset="1" stop-color="#a8e232"/>
+      <stop offset="0" stop-color="#ffb066"/>
+      <stop offset="0.5" stop-color="#ff6b2c"/>
+      <stop offset="1" stop-color="#e24a16"/>
     </linearGradient>
     <radialGradient id="glow" cx="0.22" cy="0.12" r="0.8">
       <stop offset="0" stop-color="#ffffff" stop-opacity="0.5"/>
@@ -11,31 +11,31 @@
       <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </radialGradient>
     <filter id="shadow" x="-25%" y="-25%" width="150%" height="160%">
-      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#071016" flood-opacity="0.24"/>
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#1a0902" flood-opacity="0.24"/>
     </filter>
   </defs>
 
   <rect width="1024" height="1024" fill="url(#bg)"/>
   <rect width="1024" height="1024" fill="url(#glow)"/>
 
-  <g fill="none" stroke="#071016" stroke-width="54" stroke-linecap="round" stroke-linejoin="round" opacity="0.15">
+  <g fill="none" stroke="#1a0902" stroke-width="54" stroke-linecap="round" stroke-linejoin="round" opacity="0.15">
     <path d="M244 380V300q0-56 56-56h80"/>
     <path d="M780 380V300q0-56-56-56h-80"/>
     <path d="M244 644v80q0 56 56 56h80"/>
     <path d="M780 644v80q0 56-56 56h-80"/>
   </g>
-  <circle cx="512" cy="512" r="402" fill="none" stroke="#071016" stroke-width="8" opacity="0.07"/>
+  <circle cx="512" cy="512" r="402" fill="none" stroke="#1a0902" stroke-width="8" opacity="0.07"/>
 
   <g filter="url(#shadow)">
-    <g fill="none" stroke="#081016" stroke-width="58" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="none" stroke="#140702" stroke-width="58" stroke-linecap="round" stroke-linejoin="round">
       <path d="M512 430V622"/>
       <path d="M512 430 286 305"/>
       <path d="M512 430 738 305"/>
       <path d="M512 622 352 846"/>
       <path d="M512 622 672 846"/>
     </g>
-    <circle cx="512" cy="292" r="68" fill="#081016"/>
-    <g fill="#cdfc58" stroke="#081016" stroke-width="16">
+    <circle cx="512" cy="292" r="68" fill="#140702"/>
+    <g fill="#ffe0cc" stroke="#140702" stroke-width="16">
       <circle cx="512" cy="430" r="29"/>
       <circle cx="512" cy="622" r="29"/>
       <circle cx="399" cy="367" r="26"/>

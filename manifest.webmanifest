@@ -1,7 +1,7 @@
 {
-  "name": "Formblick – Lokales Bewegungslabor",
+  "name": "Formblick – Dein lokales Trainingsstudio",
   "short_name": "Formblick",
-  "description": "Formblick: lokale Bewegungsanalyse, Haltungscheck und Training mit MediaPipe. Alle Bilddaten bleiben im Browser.",
+  "description": "Formblick: geführte Workouts, Wiederholungszählung, Formfeedback und Bewegungsanalyse mit MediaPipe. Alle Bilddaten bleiben im Browser.",
   "lang": "de",
   "dir": "ltr",
   "id": "./",
@@ -9,26 +9,11 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#090b0d",
-  "theme_color": "#090b0d",
+  "background_color": "#0a0b0d",
+  "theme_color": "#0a0b0d",
   "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
