@@ -1137,7 +1137,7 @@ body:not([data-theme="light"]) .switch input:checked+.track::after{background:#0
       <div class="feedback-big" id="feedbackBig">Bereit für die erste Wiederholung.</div>
       <div class="feedback-list" id="feedbackHints"></div>
       <div class="setting-row">
-        <div><div class="lbl">Sprachfeedback</div><div class="desc">Formhinweise werden auf Deutsch vorgelesen (Browser-Stimme).</div></div>
+        <div><div class="lbl">Sprachfeedback</div><div class="desc">Formhinweise werden auf Deutsch vorgelesen (Stimme: Conrad).</div></div>
         <label class="switch"><input type="checkbox" data-setting="voice"><span class="track"></span></label>
       </div>
     </div>
@@ -1277,15 +1277,15 @@ body:not([data-theme="light"]) .switch input:checked+.track::after{background:#0
 
     <div class="card">
       <div class="card-head"><div class="card-title"><svg><use href="#i-gear"/></svg>Sprache, Pause &amp; Steuerung</div><span class="pill">Training</span></div>
-      <div class="setting-row"><div><div class="lbl">Sprachfeedback</div><div class="desc">Formhinweise über die Browser-Sprachausgabe</div></div><label class="switch"><input type="checkbox" data-setting="voice"><span class="track"></span></label></div>
+      <div class="setting-row"><div><div class="lbl">Sprachfeedback</div><div class="desc">Formhinweise mit der Stimme Conrad (lokale Audiodateien)</div></div><label class="switch"><input type="checkbox" data-setting="voice"><span class="track"></span></label></div>
       <div class="setting-row"><div><div class="lbl">Gestensteuerung</div><div class="desc">Hand heben = Start, beide Arme heben = Stopp</div></div><label class="switch"><input type="checkbox" data-setting="gestures"><span class="track"></span></label></div>
       <div class="setting-row"><div><div class="lbl">Pausenzeit</div><div class="desc">Sekunden zwischen zwei Sätzen (0–300)</div></div><div class="range-row"><input type="number" data-setting-number="rest" min="0" max="300" step="5" aria-label="Pausenzeit in Sekunden" inputmode="numeric"><span class="muted">s</span></div></div>
-      <div class="callout"><b>Hinweis:</b> Die Sprachausgabe hängt von den installierten Browser-Stimmen ab. Wenn keine deutsche Stimme verfügbar ist, nutzt der Browser die Standardstimme.</div>
+      <div class="callout"><b>Hinweis:</b> Die Sprachausgabe nutzt eingebaute Aufnahmen (Stimme: Conrad). Die Audiodateien liegen auf der Seite selbst; gesprochene Texte werden nicht an einen Server gesendet. Nur wenn eine Aufnahme fehlt (z. B. ab 41 Wiederholungen oder mehr als 300 Punkten), nutzt der Browser seine eigene Stimme.</div>
     </div>
 
     <div class="card span2">
       <div class="card-head"><div class="card-title"><svg><use href="#i-doc"/></svg>Daten, Modelle &amp; Datenschutz</div><span class="pill ok">keine Analytics</span></div>
-      <div class="privacy-box"><b>100 % lokale Verarbeitung:</b> Kamerabilder, importierte Dateien, Messwerte und Aufnahmen verlassen deinen Browser nicht. Es gibt kein Backend, kein Konto, keine Telemetrie und keine Analytics. Geladen werden nur die gepinnte MediaPipe-Bibliothek (<span class="mono">@mediapipe/tasks-vision@1.5.0</span>), die WASM-Runtime und – je nach aktivierten Funktionen – die offiziellen Modelldateien von Google Cloud Storage. Deine Einstellungen liegen in <span class="mono">localStorage</span>, Aufnahmen in <span class="mono">IndexedDB</span>.</div>
+      <div class="privacy-box"><b>100 % lokale Verarbeitung:</b> Kamerabilder, importierte Dateien, Messwerte und Aufnahmen verlassen deinen Browser nicht. Es gibt kein Backend, kein Konto, keine Telemetrie und keine Analytics. Geladen werden nur die gepinnte MediaPipe-Bibliothek (<span class="mono">@mediapipe/tasks-vision@1.5.0</span>), die WASM-Runtime und – je nach aktivierten Funktionen – die offiziellen Modelldateien von Google Cloud Storage. Deine Einstellungen liegen in <span class="mono">localStorage</span>, Aufnahmen in <span class="mono">IndexedDB</span>. Die Sprachausgabe nutzt lokale Audiodateien auf der Seite selbst; gesprochene Texte werden nicht an einen Server gesendet.</div>
       <div class="privacy-box"><b>Messwerte sind Schätzungen:</b> Gelenkwinkel, Haltungscheck, Symmetrie, Körperschwerpunkt und Geschwindigkeit werden aus monokularen Kamerabildern angenähert. Sie ersetzen keine ärztliche, physiotherapeutische oder trainingswissenschaftliche Beratung und sind keine medizinische Diagnose.</div>
       <div class="callout" id="modelInfo">Modelle: Pose Landmarker Lite/Full/Heavy (float16, Version 1) · Hand Landmarker · Face Landmarker · MediaPipe Tasks Vision 1.5.0 (CDN, gepinnt).</div>
       <div class="danger-zone">
@@ -1392,7 +1392,7 @@ body:not([data-theme="light"]) .switch input:checked+.track::after{background:#0
    Module: Core · Demo · Tracker · Source · Analysis/Trainer · Renderer ·
            Recorder/Playback/Export · UI
    ===================================================================== */
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const MP_VERSION = '1.5.0';
 const MP_BUNDLE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/vision_bundle.mjs`;
 const MP_WASM = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/wasm`;
@@ -2380,6 +2380,157 @@ const Analysis = {
 
 /* ---------------- Trainer, Gesture control, Mini-game ---------------- */
 const HISTORY_KEY = 'bts-history-v1';
+/* Sprachausgabe mit der festen Stimme „Conrad“: lokale MP3-Bausteine (voice/) werden per Web Audio
+   nahtlos aneinandergehängt. Fehlt eine Aufnahme, spricht der Browser als Fallback. */
+const VoicePack = {
+  base: './voice/', ctx: null, seq: 0, active: [], raw: new Map(), buffers: new Map(), pending: new Map(), manifest: null, preloadStarted: false,
+  fixed: {
+    "los geht's – kniebeugen!": 'start-squat',
+    "los geht's – liegestütze!": 'start-pushup',
+    "los geht's – ausfallschritte!": 'start-lunge',
+    "los geht's – hampelmänner!": 'start-jack',
+    "los geht's – bizepscurls!": 'start-curl',
+    "los geht's – plank!": 'start-plank',
+    'satz gespeichert. pause läuft.': 'rest-saved',
+    "weiter geht's!": 'rest-skip',
+    "pause vorbei. weiter geht's!": 'rest-over',
+    'keine person erkannt – positioniere dich im bild.': 'no-person',
+    'spiel beendet.': 'game-end',
+    'oberkörper aufrecht halten.': 'cue-01',
+    'knie nach außen drücken – nicht einfallen lassen.': 'cue-02',
+    'kontrolliert absenken – oberschenkel richtung waagerechte.': 'cue-03',
+    'bereit – kontrolliert absenken.': 'cue-04',
+    'körper gerade halten – hüfte nicht durchhängen lassen.': 'cue-05',
+    'arme beugen und brust kontrolliert ablassen.': 'cue-06',
+    'starke linie – weiter so!': 'cue-07',
+    'vorderes knie stabil über dem fuß halten.': 'cue-08',
+    'tief halten – vorderes knie bleibt stabil.': 'cue-09',
+    'stabil bleiben – kontrolliert beugen.': 'cue-10',
+    'arme ganz hoch und füße weit öffnen.': 'cue-11',
+    'bereit für den nächsten hampelmann.': 'cue-12',
+    'arme ganz nach oben strecken.': 'cue-13',
+    'füße weit auseinander und arme hoch.': 'cue-14',
+    'rücken ruhig halten – nicht schwingen.': 'cue-15',
+    'ellbogen am körper halten.': 'cue-16',
+    'ganz hoch curlen – ellbogen bleibt am körper.': 'cue-17',
+    'voller bewegungsradius – weiter!': 'cue-18',
+    'körperlinie halten – hüfte nicht durchhängen lassen.': 'cue-19',
+    'stabil halten – ruhig weiteratmen.': 'cue-20'
+  },
+  endings: {
+    'sauber!': 'end-squat-good',
+    'beim nächsten mal etwas tiefer.': 'end-squat-deep',
+    'starke linie!': 'end-pushup-good',
+    'beim nächsten mal etwas tiefer ablassen.': 'end-pushup-deep',
+    'stabil!': 'end-lunge-good',
+    'beim nächsten mal tiefer in den ausfallschritt.': 'end-lunge-deep',
+    'schön gleichmäßig!': 'end-jack-good',
+    'voller bewegungsradius!': 'end-curl-good',
+    'beim nächsten mal ganz hoch curlen.': 'end-curl-deep'
+  },
+  normalize(text) { return String(text || '').replace(/[’‘`´]/g, "'").replace(/[—−]/g, '–').replace(/\s+/g, ' ').trim().toLowerCase(); },
+  resolve(text) {
+    const t = this.normalize(text);
+    if (!t) return null;
+    if (this.fixed[t]) return [this.fixed[t]];
+    let m = t.match(/^wiederholung (\d{1,2}) – (.+)$/);
+    if (m) { const n = parseInt(m[1], 10), end = this.endings[m[2]]; if (n >= 1 && n <= 40 && end) return ['rep-' + n, end]; }
+    m = t.match(/^spiel beendet\. (\d+) punkte\.$/);
+    if (m) { const sc = parseInt(m[1], 10); if (sc >= 0 && sc <= 300 && sc % 10 === 0) return ['game-end', 'score-' + sc]; }
+    return null;
+  },
+  unlock() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!this.ctx) this.ctx = new AC();
+      if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') { const p = this.ctx.resume(); if (p && p.catch) p.catch(() => {}); }
+    } catch (e) {}
+    this.preload();
+  },
+  async preload() {
+    if (this.preloadStarted) return;
+    this.preloadStarted = true;
+    try {
+      if (!this.manifest) {
+        const r = await fetch(this.base + 'manifest.json', { cache: 'force-cache' });
+        if (!r.ok) return;
+        this.manifest = await r.json();
+      }
+      const ids = (this.manifest && Array.isArray(this.manifest.clips)) ? this.manifest.clips : [];
+      let i = 0;
+      const worker = async () => { while (i < ids.length) { const id = ids[i++]; try { await this.fetchRaw(id); } catch (e) {} } };
+      await Promise.all(Array.from({ length: Math.min(4, ids.length) }, worker));
+    } catch (e) {}
+  },
+  fetchRaw(id) {
+    if (this.raw.has(id)) return Promise.resolve(this.raw.get(id));
+    if (this.pending.has(id)) return this.pending.get(id);
+    const p = fetch(this.base + id + '.mp3').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(buf => { this.raw.set(id, buf); this.pending.delete(id); return buf; }, err => { this.pending.delete(id); throw err; });
+    this.pending.set(id, p);
+    return p;
+  },
+  async load(id) {
+    if (this.buffers.has(id)) return this.buffers.get(id);
+    const ctx = this.ctx;
+    if (!ctx) throw new Error('Audio nicht verfügbar');
+    const raw = await this.fetchRaw(id);
+    const buf = await new Promise((res, rej) => {
+      let done = false;
+      const ok = b => { if (!done) { done = true; res(b); } };
+      const bad = e => { if (!done) { done = true; rej(e || new Error('Audio')); } };
+      try { const p = ctx.decodeAudioData(raw.slice(0), ok, bad); if (p && p.then) p.then(ok, bad); } catch (e) { bad(e); }
+    });
+    this.buffers.set(id, buf);
+    return buf;
+  },
+  stopSources() { for (const s of this.active) { try { s.stop(); } catch (e) {} } this.active = []; },
+  stop() { this.seq++; this.stopSources(); },
+  async play(clips, seq) {
+    const ctx = this.ctx;
+    if (!ctx) throw new Error('Audio nicht verfügbar');
+    if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 350))]); } catch (e) {} }
+    if (ctx.state !== 'running') throw new Error('Audio gesperrt');
+    const bufs = [];
+    for (const id of clips) bufs.push(await this.load(id));
+    if (seq !== this.seq) return;
+    this.stopSources();
+    let t = ctx.currentTime + 0.03;
+    for (const buf of bufs) {
+      if (seq !== this.seq) return;
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const gain = ctx.createGain(); gain.gain.value = 1;
+      src.connect(gain); gain.connect(ctx.destination);
+      src.start(t); t += buf.duration + 0.03;
+      this.active.push(src);
+    }
+  },
+  speak(text) {
+    const clips = this.resolve(text);
+    if (!clips) return false;
+    this.unlock();
+    if (!this.ctx) return false;
+    this.stop();
+    const seq = this.seq;
+    this.play(clips, seq).catch(() => { if (seq === this.seq) this.fallback(text); });
+    return true;
+  },
+  fallback(text) {
+    try {
+      if (!('speechSynthesis' in window) || !text) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05; u.pitch = 1; u.volume = 1;
+      const voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
+      const de = voices.find(v => /^de/i.test(v.lang)); if (de) u.voice = de;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+};
+try {
+  window.addEventListener('pointerdown', () => VoicePack.unlock(), { passive: true, capture: true });
+  window.addEventListener('touchstart', () => VoicePack.unlock(), { passive: true, capture: true });
+  window.addEventListener('keydown', () => VoicePack.unlock(), { passive: true, capture: true });
+} catch (e) {}
 const Trainer = {
   active: false, reps: 0, setNumber: 1, sets: [], history: [], holdTime: 0, phase: 'up',
   workoutStart: 0, setStartAt: 0, lastRepAt: -99, restActive: false, restEndAt: 0,
@@ -2424,6 +2575,7 @@ const Trainer = {
     this.active = false; this.restActive = false;
     this.feedback = { text: 'Training beendet – stark gemacht!', type: 'ok' };
     try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+    try { VoicePack.stop(); } catch (e) {}
     if (!quiet) toast('Training beendet.', 'ok');
     UI.updateAll(); return true;
   },
@@ -2459,18 +2611,13 @@ const Trainer = {
     return this.restActive;
   },
   speak(text, force = false) {
-    if (!S.settings.voice || !('speechSynthesis' in window) || !text) return;
+    if (!S.settings.voice || !text) return;
     const now = performance.now() / 1000; const last = this.lastSpoken;
     if (!force && last.text === text && now - last.at < 7) return;
     if (!force && now - last.at < 2.6) return;
     this.lastSpoken = { text, at: now };
-    try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05; u.pitch = 1; u.volume = 1;
-      const voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
-      const de = voices.find(v => /^de/i.test(v.lang)); if (de) u.voice = de;
-      speechSynthesis.speak(u);
-    } catch (e) {}
+    if (VoicePack.speak(text)) { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {} return; }
+    VoicePack.fallback(text);
   },
   say(text, type = 'ok', force = false) {
     const now = performance.now() / 1000;
@@ -3961,7 +4108,7 @@ function applySetting(key, value) {
     case 'multi': s.multi = !!value; S.imageDirty = true; break;
     case 'oneEuro': s.oneEuro = !!value; Filters.clear(); break;
     case 'gestures': s.gestures = !!value; if (!s.gestures) Gesture.reset(); break;
-    case 'voice': s.voice = !!value; if (!s.voice) { try { speechSynthesis.cancel(); } catch (e) {} } break;
+    case 'voice': s.voice = !!value; if (!s.voice) { try { speechSynthesis.cancel(); } catch (e) {} try { VoicePack.stop(); } catch (e) {} } break;
     case 'trails': s.trails = !!value; if (!s.trails) S.trails.clear(); break;
     case 'heatmap': s.heatmap = !!value; if (!s.heatmap) S.heat.data.fill(0); break;
     case 'show3d': s.show3d = !!value; break;
@@ -4181,9 +4328,10 @@ async function boot() {
   if (!DB.ok) toast('IndexedDB ist nicht verfügbar – Aufnahmen bleiben nur bis zum Neuladen im Speicher.', 'warn', 6500);
   try { S.sessions = await DB.all(); } catch (e) { S.sessions = []; }
   UI.refreshSessions(); UI.updateAll(); Camera.refreshDevices();
+  setTimeout(() => { if (S.settings.voice) VoicePack.preload(); }, 1800);
   if (!S.settings.onboardingSeen) setTimeout(() => { if (!S.settings.onboardingSeen) UI.showOnboarding(); }, 350);
   requestAnimationFrame(loop);
-  window.BTS = { version: VERSION, state: S, Settings, MODELS, Tracker, Analysis, Trainer, Gesture, Game, Recorder, Playback, Exporter, Renderer, UI, Camera, DB, Demo, Filters, applySetting, startCameraFlow, stopCameraFlow, startDemoFlow, stopDemoFlow, stopSource, importFileFlow, saveTargetPose, clearTargetPose, calibrateFromPose, resetCalibration, handleAction, sessionAction, buildReport, featureVector, targetMatchScore, primaryPose, processFrame, flipCameraFlow, deliverBlob };
+  window.BTS = { version: VERSION, state: S, Settings, MODELS, Tracker, Analysis, Trainer, VoicePack, Gesture, Game, Recorder, Playback, Exporter, Renderer, UI, Camera, DB, Demo, Filters, applySetting, startCameraFlow, stopCameraFlow, startDemoFlow, stopDemoFlow, stopSource, importFileFlow, saveTargetPose, clearTargetPose, calibrateFromPose, resetCalibration, handleAction, sessionAction, buildReport, featureVector, targetMatchScore, primaryPose, processFrame, flipCameraFlow, deliverBlob };
 }
 /* ===== v2 OVERRIDES START ===== */
 /* =====================================================================
