@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin main
           git add index.html voice
           git commit -m "Stimme Conrad: lokale Sprachdateien und TTS-Einbau (v1.2.0)"
+          git pull --rebase origin main
           git push origin HEAD:main
