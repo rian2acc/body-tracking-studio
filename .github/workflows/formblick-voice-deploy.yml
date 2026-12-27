@@ -1,0 +1,34 @@
+name: formblick-voice-deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download and verify
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 4 -o /tmp/index.html "https://filebin.net/formblick-voice-b1a2/index.html"
+          curl -fsSL --retry 4 -o /tmp/voice.tar.gz "https://filebin.net/formblick-voice-b1a2/voice.tar.gz"
+          echo "88640a2ccbb5080b77121cc380c1583cb5da2a698012961db1b858ba1bb8ed92  /tmp/index.html" | sha256sum -c -
+          echo "07df676c89dde88c22917f4ee1829c2f9a04de592fdb156b88524c7c114f7830  /tmp/voice.tar.gz" | sha256sum -c -
+          rm -rf voice && mkdir -p voice
+          tar -xzf /tmp/voice.tar.gz -C voice
+          test "$(ls voice/*.mp3 | wc -l)" -eq 111
+          test -f voice/manifest.json
+          cp /tmp/index.html index.html
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
+          git add index.html voice
+          git commit -m "Stimme Conrad: lokale Sprachdateien und TTS-Einbau (v1.2.0)"
+          git push origin HEAD:main
