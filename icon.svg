@@ -1,45 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Body-Tracking-Studio">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Formblick">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#d9ff72"/>
-      <stop offset="0.55" stop-color="#c8ff4d"/>
-      <stop offset="1" stop-color="#adea33"/>
+    <linearGradient id="bg" x1="0.05" y1="0" x2="0.95" y2="1">
+      <stop offset="0" stop-color="#dcff7a"/>
+      <stop offset="0.5" stop-color="#c8ff4d"/>
+      <stop offset="1" stop-color="#a8e232"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.2" cy="0.12" r="0.75">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/>
-      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.07"/>
+    <radialGradient id="glow" cx="0.22" cy="0.12" r="0.8">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.5"/>
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0.06"/>
       <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </radialGradient>
     <filter id="shadow" x="-25%" y="-25%" width="150%" height="160%">
-      <feDropShadow dx="0" dy="16" stdDeviation="10" flood-color="#071016" flood-opacity="0.22"/>
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#071016" flood-opacity="0.24"/>
     </filter>
   </defs>
 
   <rect width="1024" height="1024" fill="url(#bg)"/>
   <rect width="1024" height="1024" fill="url(#glow)"/>
 
-  <g fill="none" stroke="#071016" stroke-linecap="round">
-    <circle cx="512" cy="560" r="414" stroke-width="10" stroke-opacity="0.09" stroke-dasharray="2 34"/>
-    <circle cx="512" cy="560" r="462" stroke-width="8" stroke-opacity="0.06"/>
+  <g fill="none" stroke="#071016" stroke-width="54" stroke-linecap="round" stroke-linejoin="round" opacity="0.15">
+    <path d="M244 380V300q0-56 56-56h80"/>
+    <path d="M780 380V300q0-56-56-56h-80"/>
+    <path d="M244 644v80q0 56 56 56h80"/>
+    <path d="M780 644v80q0 56-56 56h-80"/>
   </g>
-  <ellipse cx="512" cy="888" rx="238" ry="24" fill="#071016" opacity="0.13"/>
+  <circle cx="512" cy="512" r="402" fill="none" stroke="#071016" stroke-width="8" opacity="0.07"/>
 
   <g filter="url(#shadow)">
     <g fill="none" stroke="#081016" stroke-width="58" stroke-linecap="round" stroke-linejoin="round">
       <path d="M512 430V622"/>
-      <path d="M512 430 280 300"/>
-      <path d="M512 430 744 300"/>
-      <path d="M512 622 350 852"/>
-      <path d="M512 622 674 852"/>
+      <path d="M512 430 286 305"/>
+      <path d="M512 430 738 305"/>
+      <path d="M512 622 352 846"/>
+      <path d="M512 622 672 846"/>
     </g>
-    <circle cx="512" cy="292" r="66" fill="#081016"/>
-    <g fill="#cdfc58" stroke="#081016" stroke-width="15">
-      <circle cx="512" cy="430" r="27"/>
-      <circle cx="512" cy="622" r="27"/>
-      <circle cx="396" cy="365" r="25"/>
-      <circle cx="628" cy="365" r="25"/>
-      <circle cx="431" cy="737" r="25"/>
-      <circle cx="593" cy="737" r="25"/>
+    <circle cx="512" cy="292" r="68" fill="#081016"/>
+    <g fill="#cdfc58" stroke="#081016" stroke-width="16">
+      <circle cx="512" cy="430" r="29"/>
+      <circle cx="512" cy="622" r="29"/>
+      <circle cx="399" cy="367" r="26"/>
+      <circle cx="625" cy="367" r="26"/>
+      <circle cx="432" cy="734" r="26"/>
+      <circle cx="592" cy="734" r="26"/>
     </g>
   </g>
 </svg>

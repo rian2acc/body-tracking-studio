@@ -1,7 +1,7 @@
 {
-  "name": "Body-Tracking-Studio",
-  "short_name": "Body-Track",
-  "description": "Lokale Bewegungsanalyse, Haltungscheck und Training mit MediaPipe. Alle Bilddaten bleiben im Browser.",
+  "name": "Formblick – Lokales Bewegungslabor",
+  "short_name": "Formblick",
+  "description": "Formblick: lokale Bewegungsanalyse, Haltungscheck und Training mit MediaPipe. Alle Bilddaten bleiben im Browser.",
   "lang": "de",
   "dir": "ltr",
   "id": "./",
@@ -9,8 +9,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#070c11",
-  "theme_color": "#070c11",
+  "background_color": "#090b0d",
+  "theme_color": "#090b0d",
   "icons": [
     {
       "src": "./icon-192.png",

@@ -3,22 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Body-Tracking-Studio – Lokales KI-Bewegungslabor</title>
-<meta name="description" content="Body-Tracking-Studio: lokale Bewegungsanalyse, Haltungscheck und Training mit MediaPipe. Alle Bilddaten bleiben im Browser.">
+<title>Formblick – Lokales Bewegungslabor</title>
+<meta name="description" content="Formblick: lokale Bewegungsanalyse, Haltungscheck und Training mit MediaPipe. Alle Bilddaten bleiben im Browser.">
+<meta name="application-name" content="Formblick">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#090b0d" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Body-Track">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<link rel="icon" type="image/svg+xml" href="./icon.svg">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Formblick">
+<link rel="manifest" href="./manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
+<link rel="icon" type="image/svg+xml" href="./icon.svg?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2">
 <style>
 /* =====================================================================
-   Body-Tracking-Studio – UI 2.0 (Mobile First, ruhiges Apple-nahes Design)
+   Formblick – UI 2.0 (Mobile First, ruhiges Apple-nahes Design)
    ===================================================================== */
 *,*::before,*::after{box-sizing:border-box}
 :root{
@@ -83,7 +84,7 @@ img{max-width:100%}
   min-height:calc(var(--topbar-h) + var(--sat));background:var(--bg);
 }
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.brand-mark{width:34px;height:34px;border-radius:11px;background:var(--accent);color:#081016;display:grid;place-items:center;flex:0 0 auto;box-shadow:0 4px 14px rgba(150,200,40,.18)}
+.brand-mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#dcff7a 0%,#c8ff4d 55%,#ace433 100%);color:#081016;display:grid;place-items:center;flex:0 0 auto;box-shadow:0 4px 14px rgba(150,200,40,.22),inset 0 1px 0 rgba(255,255,255,.45)}
 .brand-mark svg{width:22px;height:22px}
 .brand-text{min-width:0}
 .brand-title{font-size:15px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -135,13 +136,14 @@ img{max-width:100%}
 .tab-btn:active svg{transform:scale(.92)}
 .tab-btn .kbd-hint{display:none}
 .tab-btn .pill{
-  position:absolute;top:2px;left:calc(50% + 8px);min-width:16px;height:16px;padding:0 4px;justify-content:center;
-  border:0;background:var(--accent);color:var(--accent-ink);font-size:8.5px;font-family:var(--mono);font-weight:700;line-height:1;
+  position:absolute;top:2px;left:calc(50% + 8px);min-width:17px;height:17px;padding:0 4px;justify-content:center;
+  border:0;background:var(--accent);color:var(--accent-ink);font-size:9px;font-family:var(--mono);font-weight:700;line-height:1;
 }
 
 main{order:1;flex:1 1 auto;min-height:0;position:relative;overflow:hidden}
 .tab-panel{display:none;height:100%}
-.tab-panel.active{display:block}
+.tab-panel.active{display:block;animation:panelIn .2s var(--ease)}
+@keyframes panelIn{from{opacity:0}to{opacity:1}}
 #tab-analysis.active,#tab-training.active,#tab-recordings.active,#tab-settings.active{
   overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding:8px calc(16px + var(--sar)) 32px calc(16px + var(--sal));
@@ -197,7 +199,7 @@ main{order:1;flex:1 1 auto;min-height:0;position:relative;overflow:hidden}
 #startScreen{
   z-index:28;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:22px 22px calc(var(--dock-space) + 26px);
-  background:radial-gradient(120% 78% at 50% 18%,rgba(12,18,22,.5) 0%,rgba(5,8,11,.86) 72%);color:var(--stage-text);
+  background:radial-gradient(52% 34% at 50% 20%,rgba(200,255,77,.13) 0%,rgba(200,255,77,0) 70%),radial-gradient(120% 78% at 50% 18%,rgba(12,18,22,.5) 0%,rgba(5,8,11,.86) 72%);color:var(--stage-text);
 }
 .start-inner{width:100%;max-width:420px;margin:auto;text-align:center}
 .start-inner .eyebrow{color:var(--stage-muted)}
@@ -643,9 +645,6 @@ body:not([data-theme="light"]) .switch input:checked+.track::after{background:#0
   .compare-layout{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
   .model-options{grid-template-columns:repeat(3,minmax(0,1fr))}
   .charts-three{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .com-flex{flex-direction:row;align-items:flex-start}
-  .com-flex #comCanvas{flex:1 1 56%;max-width:520px}
-  .com-info{flex:1 1 40%}
   .exercise-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .session-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
   .rec-grid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
@@ -667,7 +666,7 @@ body:not([data-theme="light"]) .switch input:checked+.track::after{background:#0
   #alertBar,.alert-bar{margin:0 22px 10px}
   .app-body{flex-direction:row}
   .tabs{
-    order:0;flex:0 0 92px;width:92px;height:auto;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;
+    order:0;flex:0 0 100px;width:100px;height:auto;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;
     padding:14px 10px;background:var(--bg);border-top:0;border-right:1px solid var(--border);
   }
   .tab-btn{flex:0 0 auto;min-height:66px;padding:9px 4px;gap:5px;border-radius:14px;font-size:10.5px}
@@ -687,6 +686,9 @@ body:not([data-theme="light"]) .switch input:checked+.track::after{background:#0
   #app.no-source .live-grid,#app.review-mode .live-grid{grid-template-columns:minmax(0,1fr)}
   .stage-column{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%}
   .stage-wrap{flex:1 1 auto;min-height:0;border-radius:24px;border:1px solid var(--border)}
+  .com-flex{flex-direction:row;align-items:flex-start}
+  .com-flex #comCanvas{flex:1 1 56%;min-width:0;max-width:520px}
+  .com-info{flex:1 1 40%;min-width:0}
   #stage{object-fit:contain!important}
   #app.review-mode.has-video #stage{object-fit:cover!important}
   #app.compare-stack #stage{object-fit:cover!important}
@@ -751,6 +753,14 @@ body:not([data-theme="light"]) .switch input:checked+.track::after{background:#0
   .main-action{width:58px;height:58px}
   .dock-side{width:46px;height:46px;min-width:46px}
 }
+@media (max-width:359px){
+  .perf-pill{display:none}
+  .brand-title{font-size:14.5px}
+  .tab-btn{font-size:8.5px}
+}
+@media (min-width:1600px){
+  #tab-analysis.active,#tab-training.active,#tab-recordings.active,#tab-settings.active{max-width:1520px;margin-left:auto;margin-right:auto;width:100%}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
@@ -787,7 +797,7 @@ body:not([data-theme="light"]) .switch input:checked+.track::after{background:#0
 @media (min-width:981px){
   #toasts{top:auto;bottom:22px;left:auto;right:22px;align-items:flex-end}
 }
-.sheet-handle{height:24px}
+.sheet-handle{height:28px}
 
 /* iPhone: Toast über der Kopfzeile, solange das Sheet offen ist (verdeckt sonst Sheet-Titel und Schließen-Knopf) */
 @media (max-width:980px){ html.sheet-open #toasts{top:calc(var(--sat) + 6px);z-index:450} }
@@ -803,13 +813,13 @@ body:not([data-theme="light"]) .switch input:checked+.track::after{background:#0
   .main-action svg{width:24px;height:24px}
   .main-action-wrap{gap:4px}
   .main-action-label{min-height:20px;padding:2px 9px;font-size:10.5px}
-  .metrics-panel{left:auto;right:calc(8px + var(--sar));width:calc((100% - var(--sal) - var(--sar) - 28px) * .42);bottom:var(--dock-space);height:var(--peek-h)}
+  .metrics-panel{left:auto;right:calc(8px + var(--sar));width:calc((100% - var(--sal) - var(--sar) - 28px) * .34);bottom:var(--dock-space);height:var(--peek-h)}
   .metrics-panel.open{height:min(74%,340px);width:calc((100% - var(--sal) - var(--sar) - 28px) * .52)}
   .sheet-handle{display:none}
   .metrics-peek{padding:4px 12px 6px;gap:6px}
   .peek-v{font-size:16px}
   .peek-chevron{display:none}
-  .timeline-card{left:calc(8px + var(--sal));right:auto;width:calc((100% - var(--sal) - var(--sar) - 28px) * .58);bottom:var(--dock-space);padding:3px 8px 4px}
+  .timeline-card{left:calc(8px + var(--sal));right:auto;width:calc((100% - var(--sal) - var(--sar) - 28px) * .40);bottom:var(--dock-space);padding:3px 8px 4px}
   .tl-canvas-wrap{height:22px;margin-top:0}
   .timeline-head{min-height:44px;gap:6px}
   #app.review-mode .timeline-card{left:8px;right:8px;width:auto;bottom:10px;padding:5px 10px 6px}
@@ -857,10 +867,10 @@ body:not([data-theme="light"]) .switch input:checked+.track::after{background:#0
 <header class="topbar">
   <div class="brand">
     <div class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="6.5" r="2.8" fill="currentColor" stroke="none"/><path d="M16 11.5 7 17m9-5.5 9 5.5M16 11.5v9m0 0-6 6.5m6-6.5 6 6.5"/></svg>
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="6.3" r="3.1" fill="currentColor" stroke="none"/><path d="M16 11.2v9M9.6 13.6 16 11.2l6.4 2.4m-6.4 6.6-5.6 6.6m5.6-6.6 5.6 6.6"/><circle cx="16" cy="11.2" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="20.2" r="2" fill="currentColor" stroke="none"/><circle cx="9.6" cy="13.6" r="1.7" fill="currentColor" stroke="none"/><circle cx="22.4" cy="13.6" r="1.7" fill="currentColor" stroke="none"/></svg>
     </div>
     <div class="brand-text">
-      <div class="brand-title"><span class="brand-long">Body-Tracking-Studio</span><span class="brand-short">Body Tracking</span></div>
+      <div class="brand-title"><span class="brand-long">Formblick</span><span class="brand-short">Formblick</span></div>
       <div class="brand-sub">Lokales Bewegungslabor</div>
     </div>
   </div>
@@ -918,7 +928,7 @@ body:not([data-theme="light"]) .switch input:checked+.track::after{background:#0
 
         <div id="startScreen" class="overlay-center start-screen">
           <div class="start-inner">
-            <div class="eyebrow">Kamera · Video · Demo</div>
+            <div class="eyebrow">Formblick · Lokales Bewegungslabor</div>
             <h2>Dein Körper.<br><em>Live vermessen.</em></h2>
             <p>Starte die Kamera über den runden Knopf – oder nutze Demo bzw. Import. Die Bildanalyse läuft vollständig lokal in deinem Browser.</p>
             <div class="start-actions">
@@ -1196,7 +1206,7 @@ body:not([data-theme="light"]) .switch input:checked+.track::after{background:#0
     <div id="compareResult" class="hidden">
       <div class="compare-layout">
         <div><div class="chart-canvas compare-chart"><canvas id="compareChart"></canvas></div><div class="tiny-legend"><span><i class="dot-accent"></i><span id="cmpLegendA">Session A</span></span><span><i class="dot-cyan"></i><span id="cmpLegendB">Session B</span></span></div></div>
-        <div><div class="table-scroll"><table class="data-table" id="compareTable"></table></div><button class="btn sm primary" type="button" data-action="compare-open"><svg><use href="#i-play"/></svg>Vergleich im Studio öffnen</button></div>
+        <div><div class="table-scroll"><table class="data-table" id="compareTable"></table></div><button class="btn sm primary" type="button" data-action="compare-open"><svg><use href="#i-play"/></svg>Vergleich öffnen</button></div>
       </div>
     </div>
   </div>
@@ -1230,7 +1240,7 @@ body:not([data-theme="light"]) .switch input:checked+.track::after{background:#0
         <div><div class="lbl">Konfidenzschwelle</div><div class="desc">Mindest-Sicherheit für Erkennung und Tracking. Höher = strenger, weniger Fehltreffer.</div></div>
         <div class="range-row"><input type="range" min="0.2" max="0.9" step="0.05" data-setting-range="confidence" aria-label="Konfidenzschwelle"><output id="confOut">0,50</output></div>
       </div>
-      <div class="callout"><b>GPU mit CPU-Fallback:</b> Das Studio versucht zuerst WebGL/GPU. Schlägt das fehl, wird automatisch die CPU-Version der MediaPipe-WASM-Runtime verwendet. Aktiver Rechenweg: <b id="delegateInfo">–</b></div>
+      <div class="callout"><b>GPU mit CPU-Fallback:</b> Formblick versucht zuerst WebGL/GPU. Schlägt das fehl, wird automatisch die CPU-Version der MediaPipe-WASM-Runtime verwendet. Aktiver Rechenweg: <b id="delegateInfo">–</b></div>
     </div>
 
     <div class="card">
@@ -1332,7 +1342,7 @@ body:not([data-theme="light"]) .switch input:checked+.track::after{background:#0
   <div class="modal-card">
     <button class="modal-close" type="button" id="obClose" aria-label="Onboarding schließen"><svg><use href="#i-x"/></svg></button>
     <div class="eyebrow" id="obKicker">Willkommen · Schritt 1 von 3</div>
-    <h2 id="obTitle">Willkommen im Body-Tracking-Studio</h2>
+    <h2 id="obTitle">Willkommen bei Formblick</h2>
     <div class="ob-visual" id="obVisual"></div>
     <div id="obBody"></div>
     <div class="ob-foot">
@@ -1378,11 +1388,11 @@ body:not([data-theme="light"]) .switch input:checked+.track::after{background:#0
 <img id="fileImg" class="source-media" alt="">
 <script>
 /* =====================================================================
-   Body-Tracking-Studio – lokale Computer-Vision-App (Single File)
+   Formblick – lokale Computer-Vision-App (Single File)
    Module: Core · Demo · Tracker · Source · Analysis/Trainer · Renderer ·
            Recorder/Playback/Export · UI
    ===================================================================== */
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const MP_VERSION = '1.5.0';
 const MP_BUNDLE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/vision_bundle.mjs`;
 const MP_WASM = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/wasm`;
@@ -2195,7 +2205,7 @@ function startDemoFlow() {
   Tracker.resetSession(); S.tracker.ready = true; S.tracker.error = null; S.tracker.delegate = 'Demo'; S.tracker.model = S.settings.model;
   onSourceChanged(); UI.setLoading(false);
   UI.hideStart(); UI.setSourceUI(); UI.updateAll();
-  toast('Demo-Modus aktiv: synthetische Person, kein Kamera- oder Modell-Download nötig.', 'ok');
+  toast('Demo-Modus aktiv – ohne Kamera und Download.', 'ok', 2400);
 }
 function stopDemoFlow() { if (S.source && S.source.type === 'demo') stopSource(); }
 async function importFileFlow(file) {
@@ -3376,9 +3386,9 @@ const Playback = {
 };
 function nowLabel(t) { return fmtTime(t); }
 const Exporter = {
-  base(session) { return safeFileBase(session.name + '-' + new Date(session.createdAt).toISOString().slice(0, 10)); },
+  base(session) { return safeFileBase('formblick-' + session.name + '-' + new Date(session.createdAt).toISOString().slice(0, 10)); },
   json(session) {
-    const data = { app: 'Body-Tracking-Studio', version: VERSION, exportedAt: nowIso(), disclaimer: 'Alle Messwerte sind Schätzungen aus Kamerabildern und keine medizinische Diagnose.', session: { id: session.id, name: session.name, createdAt: new Date(session.createdAt).toISOString(), duration: session.duration, exercise: session.exercise, exerciseLabel: session.exerciseLabel, model: session.model, mirror: session.mirror, sourceType: session.sourceType, summary: session.summary, events: session.events, setsDetail: session.setsDetail || [], hasWebm: !!session.webmBlob, webmBytes: session.webmBlob ? session.webmBlob.size : 0, frames: session.frames } };
+    const data = { app: 'Formblick', version: VERSION, exportedAt: nowIso(), disclaimer: 'Alle Messwerte sind Schätzungen aus Kamerabildern und keine medizinische Diagnose.', session: { id: session.id, name: session.name, createdAt: new Date(session.createdAt).toISOString(), duration: session.duration, exercise: session.exercise, exerciseLabel: session.exerciseLabel, model: session.model, mirror: session.mirror, sourceType: session.sourceType, summary: session.summary, events: session.events, setsDetail: session.setsDetail || [], hasWebm: !!session.webmBlob, webmBytes: session.webmBlob ? session.webmBlob.size : 0, frames: session.frames } };
     downloadText(this.base(session) + '.json', JSON.stringify(data, null, 2)); toast('JSON exportiert (' + (session.frames?.length || 0) + ' Frames).', 'ok');
   },
   csv(session) {
@@ -3391,7 +3401,7 @@ const Exporter = {
   async pngLive() {
     if (!S.source) { toast('Keine aktive Quelle für einen PNG-Export.', 'warn'); return; }
     if (S.mode !== 'live') { toast('Beende zuerst Wiedergabe/Vergleich oder nutze den PNG-Export an der Aufnahme.', 'info'); return; }
-    try { const blob = await canvasToBlob(Renderer.canvas, 'image/png'); downloadBlob(`body-tracking-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.png`, blob); toast('PNG gespeichert.', 'ok'); } catch (e) { toast('PNG-Export fehlgeschlagen: ' + errText(e), 'error'); }
+    try { const blob = await canvasToBlob(Renderer.canvas, 'image/png'); downloadBlob(`formblick-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.png`, blob); toast('PNG gespeichert.', 'ok'); } catch (e) { toast('PNG-Export fehlgeschlagen: ' + errText(e), 'error'); }
   },
   async pngSession(session) {
     if (!session.thumbnail) { toast('Kein Vorschaubild vorhanden.', 'warn'); return; }
@@ -3433,7 +3443,7 @@ function buildReport(session) {
     <h2>Messwerte (Auswahl)</h2>
     <table><thead><tr><th>Zeit</th><th>Winkel</th><th>Symmetrie</th><th>Tempo</th><th>Haltung</th><th>COM x / y (m)</th><th>Wdh. / Haltezeit</th></tr></thead><tbody>${sampleRows || '<tr><td colspan="7">Keine Messwerte aufgezeichnet.</td></tr>'}</tbody></table>
     <div class="pr-note"><b>Wichtiger Hinweis:</b> Alle dargestellten Messwerte (Gelenkwinkel, Haltungscheck, Symmetrie, Körperschwerpunkt, Geschwindigkeit, Wiederholungszählung) sind Schätzungen aus monokularen Kamerabildern und dienen ausschließlich der allgemeinen Bewegungsinformation. Sie sind keine medizinische Diagnose und ersetzen keine ärztliche, physiotherapeutische oder trainingswissenschaftliche Beratung.</div>
-    <div class="pr-foot"><span>Body-Tracking-Studio v${VERSION} · Daten lokal im Browser erzeugt · ${session.frames?.length || 0} Frames</span><span>Bericht erstellt: ${new Date().toLocaleString('de-DE')}</span></div>`;
+    <div class="pr-foot"><span>Formblick v${VERSION} · Daten lokal im Browser erzeugt · ${session.frames?.length || 0} Frames</span><span>Bericht erstellt: ${new Date().toLocaleString('de-DE')}</span></div>`;
   $('#printArea').innerHTML = html;
 }
 
@@ -3454,7 +3464,7 @@ function showAlert(msg, type = 'error', sticky = false) {
 function hideAlert() { const bar = $('#alertBar'); if (bar) bar.classList.add('hidden'); clearTimeout(_alertTimer); }
 const OB_STEPS = [
   { kicker: 'Willkommen · Schritt 1 von 3', title: 'Kamera, Demo oder Datei – du wählst.', visual: '<div class="big-ico"><svg><use href="#i-cam"/></svg></div><div class="ob-chips"><span class="pill accent">Webcam</span><span class="pill cyan">Demo-Modus</span><span class="pill">Drag &amp; Drop</span></div>', body: `<p>Starte deine Webcam, ziehe ein Video oder Bild auf die Bühne – oder nutze den <b>Demo-Modus</b> mit einer synthetischen Person. Der Demo-Modus braucht weder Kamera noch Internet.</p><div class="ob-list"><div><span class="n">1</span><span><b>Kamera:</b> Wähle Kamera und Auflösung, spiegle das Bild bei Bedarf.</span></div><div><span class="n">2</span><span><b>Import:</b> Videos (MP4, WebM, MOV) und Bilder (JPG, PNG, WebP) werden direkt analysiert.</span></div><div><span class="n">3</span><span><b>Demo:</b> Ideal zum Ausprobieren von Analyse, Training, Spiel und Export.</span></div></div>` },
-  { kicker: 'Tracking · Schritt 2 von 3', title: '33 Landmarks. Live und in 3D.', visual: '<div class="big-ico"><svg><use href="#i-spark"/></svg></div><div class="ob-chips"><span class="pill accent">Pose Lite / Full / Heavy</span><span class="pill cyan">Hände + Gesicht</span><span class="pill">GPU → CPU-Fallback</span></div>', body: `<p>Das Studio verfolgt deinen Körper mit dem MediaPipe Pose Landmarker (33 Punkte) in Echtzeit. Hände, Gesicht und Segmentierung werden nur geladen, wenn du sie einschaltest.</p><div class="ob-list"><div><span class="n">1</span><span><b>Basis:</b> Lite-Modell für flüssige 30 FPS, One-Euro-Filter gegen Zittern.</span></div><div><span class="n">2</span><span><b>Darstellung:</b> Neon-, Medizin- oder Minimal-Stil, Spuren, Heatmap, 3D-Ansicht und Hintergrundeffekte.</span></div><div><span class="n">3</span><span><b>Mehrere Personen:</b> Bis zu zwei Personen mit farbiger ID.</span></div></div>` },
+  { kicker: 'Tracking · Schritt 2 von 3', title: '33 Landmarks. Live und in 3D.', visual: '<div class="big-ico"><svg><use href="#i-spark"/></svg></div><div class="ob-chips"><span class="pill accent">Pose Lite / Full / Heavy</span><span class="pill cyan">Hände + Gesicht</span><span class="pill">GPU → CPU-Fallback</span></div>', body: `<p>Formblick verfolgt deinen Körper mit dem MediaPipe Pose Landmarker (33 Punkte) in Echtzeit. Hände, Gesicht und Segmentierung werden nur geladen, wenn du sie einschaltest.</p><div class="ob-list"><div><span class="n">1</span><span><b>Basis:</b> Lite-Modell für flüssige 30 FPS, One-Euro-Filter gegen Zittern.</span></div><div><span class="n">2</span><span><b>Darstellung:</b> Neon-, Medizin- oder Minimal-Stil, Spuren, Heatmap, 3D-Ansicht und Hintergrundeffekte.</span></div><div><span class="n">3</span><span><b>Mehrere Personen:</b> Bis zu zwei Personen mit farbiger ID.</span></div></div>` },
   { kicker: 'Training & Daten · Schritt 3 von 3', title: 'Trainieren, aufnehmen, mitnehmen.', visual: '<div class="big-ico"><svg><use href="#i-dumbbell"/></svg></div><div class="ob-chips"><span class="pill accent">6 Übungen</span><span class="pill cyan">Gesten</span><span class="pill">JSON · CSV · PNG · Video</span></div>', body: `<p>Zähle Wiederholungen, erhalte Formfeedback per Text und Sprache, speichere Sätze mit Pausentimer und miss deine Übereinstimmung mit einer Zielpose. Hebe eine Hand zum Starten, beide Arme zum Stoppen.</p><div class="ob-list"><div><span class="n">1</span><span><b>Lokal:</b> Alle Bilddaten, Aufnahmen und Messwerte bleiben in deinem Browser (IndexedDB/localStorage).</span></div><div><span class="n">2</span><span><b>Export:</b> JSON, CSV, PNG, Video und druckbarer Bericht.</span></div><div><span class="n">3</span><span><b>Wichtig:</b> Alle Messwerte sind Schätzungen – keine medizinische Diagnose.</span></div></div>` }
 ];
 const UI = {
@@ -3572,7 +3582,7 @@ Object.assign(UI, {
     this.setBind('symSub', has ? 'Links/Rechts · 4 Paare' : 'Links/Rechts');
     this.setBind('speedMax', has ? num(m.speed.max, 1) : '–');
     let fastest = SPEED_JOINTS[1]; for (const j of SPEED_JOINTS) if ((m.speed.joints?.[j.key] || 0) > (m.speed.joints?.[fastest.key] || 0)) fastest = j;
-    this.setBind('speedSub', has && (m.speed.joints?.[fastest.key] || 0) > 0.05 ? 'Schnellstes: ' + fastest.label : 'Schnellstes Gelenk');
+    this.setBind('speedSub', has && (m.speed.joints?.[fastest.key] || 0) > 0.05 ? 'Tempo: ' + fastest.label : 'Schnellstes Gelenk');
     this.setBind('speedAvg', has ? num(m.speed.avg, 1) : '–'); this.setBind('speedPeak', has ? num(m.speed.peak, 1) : '–');
     this.setBind('postureScore', has && m.posture.score != null ? m.posture.score : '–'); this.setBind('postureWord', has ? m.posture.word : '–');
     this.setBind('comX', has ? 'x ' + (m.com.x >= 0 ? '+' : '−') + num(Math.abs(m.com.x), 2) : 'x –'); this.setBind('comY', has ? 'y ' + (m.com.y >= 0 ? '+' : '−') + num(Math.abs(m.com.y), 2) : 'y –');
@@ -4028,7 +4038,7 @@ async function handleAction(name, el) {
       const a = S.sessions.find(s => s.id === ($('#cmpA')?.value || '')), b = S.sessions.find(s => s.id === ($('#cmpB')?.value || ''));
       if (!a || !b) { toast('Bitte zwei Sessions auswählen.', 'warn'); return; }
       if (a.id === b.id) { toast('Bitte zwei verschiedene Sessions vergleichen.', 'warn'); return; }
-      UI.updateCompareResult(a, b, true); toast('Vergleich berechnet. Mit „Vergleich im Studio öffnen“ startest du die synchrone Wiedergabe.', 'ok', 4200); break;
+      UI.updateCompareResult(a, b, true); toast('Vergleich berechnet. Mit „Vergleich öffnen“ startest du die synchrone Wiedergabe.', 'ok', 4200); break;
     }
     case 'compare-open': {
       const cr = S.compareResult; if (!cr) { toast('Bitte zuerst zwei Sessions vergleichen.', 'warn'); return; }
@@ -4837,7 +4847,7 @@ Playback.renderCompare = function (a, b, pa, pb, prog) {
 /* ---------- Exporter: iOS-Teilen / Download ---------- */
 Exporter.json = async function (session) {
   try {
-    const data = { app: 'Body-Tracking-Studio', version: VERSION, exportedAt: nowIso(), disclaimer: 'Alle Messwerte sind Schätzungen aus Kamerabildern und keine medizinische Diagnose.', session: { id: session.id, name: session.name, createdAt: new Date(session.createdAt).toISOString(), duration: session.duration, exercise: session.exercise, exerciseLabel: session.exerciseLabel, model: session.model, mirror: session.mirror, sourceType: session.sourceType, summary: session.summary, events: session.events, setsDetail: session.setsDetail || [], hasWebm: !!session.webmBlob, webmBytes: session.webmBlob ? session.webmBlob.size : 0, frames: session.frames } };
+    const data = { app: 'Formblick', version: VERSION, exportedAt: nowIso(), disclaimer: 'Alle Messwerte sind Schätzungen aus Kamerabildern und keine medizinische Diagnose.', session: { id: session.id, name: session.name, createdAt: new Date(session.createdAt).toISOString(), duration: session.duration, exercise: session.exercise, exerciseLabel: session.exerciseLabel, model: session.model, mirror: session.mirror, sourceType: session.sourceType, summary: session.summary, events: session.events, setsDetail: session.setsDetail || [], hasWebm: !!session.webmBlob, webmBytes: session.webmBlob ? session.webmBlob.size : 0, frames: session.frames } };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     await deliverBlob(this.base(session) + '.json', blob, { label: `JSON (${session.frames?.length || 0} Frames)` });
   } catch (e) { toast('JSON-Export fehlgeschlagen: ' + errText(e), 'error'); }
@@ -4865,7 +4875,7 @@ Exporter.pngLive = async function () {
   try {
     const blob = await canvasToBlob(Renderer.canvas, 'image/png');
     if (!blob) throw new Error('Canvas konnte nicht gelesen werden');
-    await deliverBlob(`body-tracking-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.png`, blob, { label: 'PNG' });
+    await deliverBlob(`formblick-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.png`, blob, { label: 'PNG' });
   } catch (e) { toast('PNG-Export fehlgeschlagen: ' + errText(e), 'error'); }
 };
 Exporter.pngSession = async function (session) {
@@ -5206,7 +5216,23 @@ stepDemo = function (nowSec, dt) {
   const wrap = $('#stageWrap');
   const Hs = wrap ? wrap.clientHeight : 0, Ws = wrap ? wrap.clientWidth : 0;
   const narrow = !!wrap && Hs > 0 && Ws > 0 && (Ws / Hs) < 0.9 && window.matchMedia('(max-width: 980px)').matches;
+  // Querformat auf dem Smartphone: Figur vollständig in den sichtbaren Cover-Bereich einpassen.
+  const lowLand = !narrow && !!wrap && Hs > 0 && Ws > Hs && Hs < 520 && window.matchMedia('(max-width: 980px)').matches;
   let cx1 = 0.5, s1 = 1, dy1 = 0, cx2 = 0.78, s2 = 0.66, dy2 = 0;
+  if (lowLand) {
+    const cssScale = Math.max(Ws / 1280, Hs / 720);
+    const visH = (Hs / cssScale) / 720, visTop = (1 - visH) / 2, visBot = 1 - visTop;
+    const baseSpan = 0.724;
+    const scale = clamp((visH - 0.028) / baseSpan, 0.3, 0.95);
+    const feetTarget = visBot - 0.012;
+    if (multi) {
+      s1 = Math.min(scale * 0.5, 0.4); s2 = s1; cx1 = 0.435; cx2 = 0.565;
+      dy1 = feetTarget - (0.86 + 0.03 * s1); dy2 = dy1;
+    } else {
+      s1 = scale; cx1 = 0.5; dy1 = feetTarget - (0.86 + 0.03 * s1);
+      s2 = 0.34; cx2 = 0.57; dy2 = dy1;
+    }
+  }
   if (narrow) {
     const cssScale = Math.max(Ws / 1280, Hs / 720);
     const band = Ws / (1280 * cssScale); // sichtbarer normierter X-Bereich (Cover-Zuschnitt)
@@ -5229,13 +5255,13 @@ stepDemo = function (nowSec, dt) {
       s2 = 0.34; cx2 = 0.57; dy2 = dy1;
     }
   }
-  const p1raw = Demo.makePose(t, ex, { cx: multi ? (narrow ? cx1 : 0.4) : cx1, scale: s1 });
-  if (narrow) { const wy = dy1 * 2.2 * s1; for (const lm of p1raw.landmarks) lm.y += dy1; for (const wm of p1raw.worldLandmarks) wm.y += wy; }
+  const p1raw = Demo.makePose(t, ex, { cx: multi ? ((narrow || lowLand) ? cx1 : 0.4) : cx1, scale: s1 });
+  if (narrow || lowLand) { const wy = dy1 * 2.2 * s1; for (const lm of p1raw.landmarks) lm.y += dy1; for (const wm of p1raw.worldLandmarks) wm.y += wy; }
   else { const d0 = -0.075, wy = d0 * 2.2 * s1; for (const lm of p1raw.landmarks) lm.y += d0; for (const wm of p1raw.worldLandmarks) wm.y += wy; }
   const poses = [{ id: 1, landmarks: p1raw.landmarks, worldLandmarks: p1raw.worldLandmarks, color: Tracker.colorFor(1), score: 1 }];
   if (multi) {
     const p2raw = Demo.makePose(t, ex, { cx: cx2, scale: s2, phaseShift: 2.2, idle: true });
-    if (narrow) { const wy = dy2 * 2.2 * s2; for (const lm of p2raw.landmarks) lm.y += dy2; for (const wm of p2raw.worldLandmarks) wm.y += wy; }
+    if (narrow || lowLand) { const wy = dy2 * 2.2 * s2; for (const lm of p2raw.landmarks) lm.y += dy2; for (const wm of p2raw.worldLandmarks) wm.y += wy; }
     else { const d0 = multi ? -0.075 : 0, wy = d0 * 2.2 * s2; if (d0) { for (const lm of p2raw.landmarks) lm.y += d0; for (const wm of p2raw.worldLandmarks) wm.y += wy; } }
     poses.push({ id: 2, landmarks: p2raw.landmarks, worldLandmarks: p2raw.worldLandmarks, color: Tracker.colorFor(2), score: 1 });
   }
